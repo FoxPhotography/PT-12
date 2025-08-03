@@ -1,0 +1,18 @@
+[
+  {
+    "username": "fox",
+    "password": "$2b$12$OMSjfyHuUOTqE0Edj7hNmu1V1Bijfc9tDFkDHbsZnPtZbtOBj5jyO"
+  },
+  {
+    "username": "mai",
+    "password": "$2b$12$OMSjfyHuUOTqE0Edj7hNmu1V1Bijfc9tDFkDHbsZnPtZbtOBj5jyO"
+  },
+  {
+    "username": "mohamed",
+    "password": "$2b$12$OMSjfyHuUOTqE0Edj7hNmu1V1Bijfc9tDFkDHbsZnPtZbtOBj5jyO"
+  },
+  {
+    "username": "momen",
+    "password": "$2y$10$c0mQr8jAVGMmVGnVT.XXZOZdEATFlx47U8ztcdREFWLimyzCQghMa"
+  }
+]

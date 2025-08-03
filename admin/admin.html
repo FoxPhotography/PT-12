@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <link rel="icon" href="https://i.ibb.co/RG3RgPzK/PT-12-20250714-072826-0000-copy.png">
+  <meta charset="UTF-8" />
+  <title>Admin Panel</title>
+<style>
+  :root {
+    --primary-color: #212121;
+    --secondary-color: #edf2fc;
+    --buttons: rgb(3, 194, 17);
+    --background-color-dark: #333;
+    --text-color-dark: #fff;
+    --table-border: #555;
+    --table-bg: #2a2a2a;
+    --header-bg: rgb(3, 194, 17);
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background-color: var(--background-color-dark);
+    color: var(--text-color-dark);
+    margin: 0;
+    padding: 20px;
+  }
+
+  h2 {
+    margin-top: 30px;
+    color: var(--secondary-color);
+  }
+
+  textarea {
+    width: 90%;
+    max-width: 600px;
+    height: 200px;
+    margin-bottom: 10px;
+    background-color: var(--table-bg);
+    color: var(--text-color-dark);
+    border: 1px solid var(--table-border);
+    padding: 10px;
+    border-radius: 5px;
+    resize: vertical;
+  }
+
+  button {
+    margin: 10px;
+    padding: 10px 20px;
+    background-color: var(--buttons);
+    color: var(--secondary-color);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  button:hover {
+    background-color: #2d7034;
+  }
+
+  table {
+    width: 100%;
+    max-width: 800px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    background-color: var(--table-bg);
+    color: var(--text-color-dark);
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  th, td {
+    border: 1px solid var(--table-border);
+    padding: 10px;
+    text-align: center;
+  }
+
+  th {
+    background-color: var(--header-bg);
+    color: var(--secondary-color);
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--table-border);
+    border-radius: 4px;
+    background-color: #1e1e1e;
+    color: var(--text-color-dark);
+  }
+
+  input[type="text"]::placeholder {
+    color: #888;
+  }
+</style>
+</head>
+<body>
+
+  <div class="content">
+
+    <!-- الأخبار -->
+    <section class="panel">
+      <h2 class="subject-title">📰 تعديل الأخبار</h2>
+      <textarea id="newsBox" rows="10" placeholder="اكتب كل خبر في سطر جديد..."></textarea><br>
+      <button id="saveNewsBtn" class="bn5">💾 حفظ الأخبار</button>
+    </section>
+
+    <!-- جدول المحاضرات -->
+    <section class="schedule">
+      <h2 class="subject-title">📅 تعديل جدول المحاضرات</h2>
+      <form id="scheduleForm">
+        <table id="scheduleTable">
+          <thead>
+            <tr>
+              <th class="row-border">الساعة</th>
+              <th>السبت</th>
+              <th>الأحد</th>
+              <th>الاثنين</th>
+              <th>الثلاثاء</th>
+              <th>الأربعاء</th>
+              <th>الخميس</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- يتم توليد الصفوف تلقائيًا بالـ JS -->
+          </tbody>
+        </table>
+        <button type="submit" class="bn5">💾 حفظ الجدول</button>
+      </form>
+    </section>
+
+  </div>
+  <script>
+    // حماية الصفحة
+    fetch("check_session.php").then(res => {
+      if (res.status !== 200) {
+        window.location.href = "login.html";
+      }
+    });
+
+    // ----------- الأخبار -----------
+    const newsBox = document.getElementById("newsBox");
+    const saveNewsBtn = document.getElementById("saveNewsBtn");
+
+    fetch("news.json")
+      .then(res => res.json())
+      .then(data => {
+        newsBox.value = data.join("\n");
+      });
+
+    saveNewsBtn.onclick = () => {
+      const lines = newsBox.value
+        .split("\n")
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      fetch("save_news.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ news: lines.join("\n") })
+      })
+      .then(res => res.text())
+      .then(msg => alert(msg));
+    };
+
+    // ----------- عرض الجدول -----------
+
+const hours = ["8-9", "9-10", "10-11", "11-12", "12-1", "1-2", "2-3", "3-4", "4-5", "5-6"];
+const days = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
+const scheduleTable = document.getElementById("scheduleTable").querySelector("tbody");
+
+// تحميل الجدول من الملف
+fetch("schedule_data.php")
+  .then(res => res.json())
+  .then(data => {
+    hours.forEach((hour, rowIndex) => {
+      const tr = document.createElement("tr");
+      const hourCell = document.createElement("td");
+      hourCell.textContent = hour;
+      tr.appendChild(hourCell);
+
+      days.forEach((day, colIndex) => {
+        const td = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "text";
+        input.name = `cell_${rowIndex}_${colIndex}`;
+        input.value = (data[rowIndex] && data[rowIndex][colIndex]) || "";
+        td.appendChild(input);
+        tr.appendChild(td);
+      });
+
+      scheduleTable.appendChild(tr);
+    });
+  });
+
+// حفظ الجدول
+document.getElementById("scheduleForm").onsubmit = function (e) {
+  e.preventDefault();
+
+  const schedule = [];
+  for (let i = 0; i < hours.length; i++) {
+    const row = [];
+    for (let j = 0; j < days.length; j++) {
+      const input = document.querySelector(`input[name="cell_${i}_${j}"]`);
+      row.push(input.value.trim());
+    }
+    schedule.push(row);
+  }
+
+  fetch("save_schedule.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ schedule })
+  })
+  .then(res => res.text())
+  .then(msg => alert(msg));
+};
+  </script>
+</body>
+</html>

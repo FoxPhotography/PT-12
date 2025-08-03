@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="https://i.ibb.co/RG3RgPzK/PT-12-20250714-072826-0000-copy.png">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      charset="كلية العلاج الطبيعي جامعة كفر الشيخ"
+    />
+    <title>PT 12</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "style.css?v=" + new Date().getTime(); // 👈 رقم مختلف كل مرة
+      document.head.appendChild(link);
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <div class="light-mode">
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Theme"><div class="icon-wrapper"><i class="fas fa-sun sun-icon"></i><i class="fas fa-moon moon-icon"></i></div></button>
+        </div>
+      </div>
+      <nav id="links">
+        <a href="index.html?v=2" class="bn8"><i class="fa fa-home"></i> Home</a>
+        <button id="openSidebarBtn" class="bn5">Semester</button>
+        <div id="sidebar" class="sidebar">
+          <a href="#" class="closebtn" onclick="closeSidebar()">&times;</a>
+          <h2 id="sidebarname">Semester</h2>
+          <a href="semesters/semester1/semester1.html">Semester 1</a> 
+          <a href="semesters/semester2/semester2.html">Semester 2</a>
+          <a href="semesters/semester3/semester3.html">Semester 3</a>
+          <a href="semesters/semester4/semester4.html">Semester 4</a>
+        </div>
+      </nav>
+    </header>
+   <section class="list-container">
+  <h2 class="list-title">Announcements📢</h2>
+  <ul class="custom-list" id="news-list"></ul>
+</section>
+
+<script>
+fetch("admin/news.json")
+  .then(res => res.json())
+  .then(data => {
+    const container = document.getElementById("news-list");
+    container.innerHTML = "";
+    if (data.length === 0) {
+      container.innerHTML = "<li>لا توجد أخبار حالياً</li>";
+    } else {
+      data.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        container.appendChild(li);
+      });
+    }
+  });
+</script>
+  </div>
+  <div class="schedule" id="schedule-table"></div>
+
+<script>
+  const hours = ["8-9", "9-10", "10-11", "11-12", "12-1", "1-2", "2-3", "3-4", "4-5", "5-6"];
+  const days = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
+
+  fetch("admin/schedule.txt?nocache=" + new Date().getTime())
+    .then(res => res.text())
+    .then(txt => {
+      const data = JSON.parse(txt); // ✅ تحويل النص إلى JSON Array
+
+      const container = document.getElementById("schedule-table");
+      const table = document.createElement("table");
+
+      // إنشاء الرؤوس
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      headRow.innerHTML = `<th class="row-border">الساعة</th>` + 
+        days.map(day => `<th>${day}</th>`).join("");
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      // إنشاء الصفوف
+      const tbody = document.createElement("tbody");
+      data.forEach((row, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="row-border">${hours[i]}</td>` +
+          row.map(cell => `<td>${cell}</td>`).join("");
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      container.appendChild(table);
+    });
+</script>
+
+
+
+    </section>
+    <footer>
+      <ul>
+          <li class="developed"><a href="https://www.instagram.com/elfox.photographer/">Developed By: Ibrahim Asar</a></li>
+      </ul>
+    </footer>
+    <script src="theme.js?v=1.0"></script>
+  </body>
+</html>
+
+</body>
+</html>
